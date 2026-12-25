@@ -7,5 +7,5 @@ gunicorn==26.2.0
 Pillow==13.0.0
 psycopg[binary]==3.3.11
 redis==8.2.1
-stripe==15.6.2
+stripe==17.2.0
 whitenoise==6.12.0
