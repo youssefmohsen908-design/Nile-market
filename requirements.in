@@ -3,7 +3,7 @@ argon2-cffi==25.1.0
 celery[redis]==5.7.0
 djangorestframework==3.18.2
 drf-spectacular==0.30.0
-gunicorn==26.2.0
+gunicorn==27.0.1
 Pillow==13.0.0
 psycopg[binary]==3.3.11
 redis==8.2.1
