@@ -1,20 +1,143 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-<symbol id="waves" viewBox="0 0 24 24"><path d="M3 7c4.7 0 4.3-3.6 8.2-3.6s4.7 3.5 9.8 2.2M3 13c4.7 0 4.3-3.6 8.2-3.6s4.7 3.5 9.8 2.2M3 19c4.7 0 4.3-3.6 8.2-3.6s4.7 3.5 9.8 2.2"/></symbol>
-<symbol id="search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4.1 4.1"/></symbol>
-<symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18"/></symbol>
-<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M4.7 20v-1a3.7 3.7 0 0 1 3.7-3.7h7.2a3.7 3.7 0 0 1 3.7 3.7v1"/></symbol>
-<symbol id="heart" viewBox="0 0 24 24"><path d="M20.8 10.5c.1 3.1-4.6 6.8-8.8 10-4.1-3.2-8.9-6.9-8.8-10 .1-4.2 5-6.1 8.8-2 3.8-4.1 8.7-2.2 8.8 2Z"/></symbol>
-<symbol id="cart" viewBox="0 0 24 24"><path d="M2.8 4h2.9l2.5 11.2h10.6l2.4-8.4H6.4M9 18h.1m8 0h.1"/><circle cx="9" cy="20" r=".9"/><circle cx="17.2" cy="20" r=".9"/></symbol>
-<symbol id="audio" viewBox="0 0 24 24"><path d="M4.5 14v-2.5a7.5 7.5 0 0 1 15 0V14"/><rect x="3.5" y="13" width="5" height="7" rx="2"/><rect x="15.5" y="13" width="5" height="7" rx="2"/></symbol>
-<symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></symbol>
-<symbol id="shirt" viewBox="0 0 24 24"><path d="m3 7 5-3h1a3 3 0 0 0 6 0h1l5 3-2.5 4-2.5-1v10H8V10l-2.5 1z"/></symbol>
-<symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M6 5.5c6 3.5 6 9.5 0 13m12-13c-6 3.5-6 9.5 0 13"/></symbol>
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M4.5 12h14m-5-5 5 5-5 5"/></symbol>
-<symbol id="spark" viewBox="0 0 24 24"><path d="M12 2c-1.5 6-4 8.5-10 10 6 1.5 8.5 4 10 10 1.5-6 4-8.5 10-10-6-1.5-8.5-4-10-10z"/></symbol>
-<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
-<symbol id="filter" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M9 4v4m6 2v4m-5 2v4"/></symbol>
-<symbol id="send" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2.6-7.4L3 11zm7.4 2.6L21 3"/></symbol>
-<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3c2 2 4 3 8 4v5c0 4-3 7-8 9-5-2-8-5-8-9V7c4-1 6-2 8-4zM8 12l3 3 5-6"/></symbol>
+<!-- ============================================================
+     SVG Icon Sprite Sheet
+     A collection of reusable inline icons.
+     All symbols inherit stroke/fill styling from the parent SVG.
+     ============================================================ -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.65"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+
+  <!-- ============================================================
+       1. Brand / Decorative Icons
+       ============================================================ -->
+
+  <!-- Waves: Layered flowing lines (brand / water motif) -->
+  <symbol id="waves" viewBox="0 0 24 24">
+    <path d="M3 7c4.7 0 4.3-3.6 8.2-3.6s4.7 3.5 9.8 2.2M3 13c4.7 0 4.3-3.6 8.2-3.6s4.7 3.5 9.8 2.2M3 19c4.7 0 4.3-3.6 8.2-3.6s4.7 3.5 9.8 2.2"/>
+  </symbol>
+
+  <!-- Spark: Four-pointed star / sparkle (AI / highlight) -->
+  <symbol id="spark" viewBox="0 0 24 24">
+    <path d="M12 2c-1.5 6-4 8.5-10 10 6 1.5 8.5 4 10 10 1.5-6 4-8.5 10-10-6-1.5-8.5-4-10-10z"/>
+  </symbol>
+
+  <!-- ============================================================
+       2. Navigation & Menu Icons
+       ============================================================ -->
+
+  <!-- Menu: Hamburger icon -->
+  <symbol id="menu" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h16"/>
+  </symbol>
+
+  <!-- Home: House outline -->
+  <symbol id="home" viewBox="0 0 24 24">
+    <path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/>
+  </symbol>
+
+  <!-- Arrow: Right-pointing chevron (next / continue) -->
+  <symbol id="arrow" viewBox="0 0 24 24">
+    <path d="M4.5 12h14m-5-5 5 5-5 5"/>
+  </symbol>
+
+  <!-- Close: X icon (dismiss / cancel) -->
+  <symbol id="close" viewBox="0 0 24 24">
+    <path d="m6 6 12 12M18 6 6 18"/>
+  </symbol>
+
+  <!-- ============================================================
+       3. Search & Filter Icons
+       ============================================================ -->
+
+  <!-- Search: Magnifying glass -->
+  <symbol id="search" viewBox="0 0 24 24">
+    <circle cx="10.8" cy="10.8" r="6.4"/>
+    <path d="m16 16 4.1 4.1"/>
+  </symbol>
+
+  <!-- Filter: Sliders / adjustments -->
+  <symbol id="filter" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h16M9 4v4m6 2v4m-5 2v4"/>
+  </symbol>
+
+  <!-- ============================================================
+       4. User & Account Icons
+       ============================================================ -->
+
+  <!-- User: Profile / account -->
+  <symbol id="user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="3.2"/>
+    <path d="M4.7 20v-1a3.7 3.7 0 0 1 3.7-3.7h7.2a3.7 3.7 0 0 1 3.7 3.7v1"/>
+  </symbol>
+
+  <!-- Shield: Security / trust badge with checkmark -->
+  <symbol id="shield" viewBox="0 0 24 24">
+    <path d="M12 3c2 2 4 3 8 4v5c0 4-3 7-8 9-5-2-8-5-8-9V7c4-1 6-2 8-4zM8 12l3 3 5-6"/>
+  </symbol>
+
+  <!-- ============================================================
+       5. E-commerce Icons
+       ============================================================ -->
+
+  <!-- Heart: Favorite / wishlist -->
+  <symbol id="heart" viewBox="0 0 24 24">
+    <path d="M20.8 10.5c.1 3.1-4.6 6.8-8.8 10-4.1-3.2-8.9-6.9-8.8-10 .1-4.2 5-6.1 8.8-2 3.8-4.1 8.7-2.2 8.8 2Z"/>
+  </symbol>
+
+  <!-- Cart: Shopping cart with wheels -->
+  <symbol id="cart" viewBox="0 0 24 24">
+    <path d="M2.8 4h2.9l2.5 11.2h10.6l2.4-8.4H6.4M9 18h.1m8 0h.1"/>
+    <circle cx="9" cy="20" r=".9"/>
+    <circle cx="17.2" cy="20" r=".9"/>
+  </symbol>
+
+  <!-- ============================================================
+       6. Category Icons
+       ============================================================ -->
+
+  <!-- Shirt: Apparel / clothing category -->
+  <symbol id="shirt" viewBox="0 0 24 24">
+    <path d="m3 7 5-3h1a3 3 0 0 0 6 0h1l5 3-2.5 4-2.5-1v10H8V10l-2.5 1z"/>
+  </symbol>
+
+  <!-- Ball: Sports / ball category -->
+  <symbol id="ball" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M3 12h18M12 3v18M6 5.5c6 3.5 6 9.5 0 13m12-13c-6 3.5-6 9.5 0 13"/>
+  </symbol>
+
+  <!-- Audio: Headphones / audio category -->
+  <symbol id="audio" viewBox="0 0 24 24">
+    <path d="M4.5 14v-2.5a7.5 7.5 0 0 1 15 0V14"/>
+    <rect x="3.5" y="13" width="5" height="7" rx="2"/>
+    <rect x="15.5" y="13" width="5" height="7" rx="2"/>
+  </symbol>
+
+  <!-- ============================================================
+       7. Communication Icons
+       ============================================================ -->
+
+  <!-- Mail: Envelope -->
+  <symbol id="mail" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="14" rx="3"/>
+    <path d="m4 7 8 6 8-6"/>
+  </symbol>
+
+  <!-- Send: Paper plane (submit / send) -->
+  <symbol id="send" viewBox="0 0 24 24">
+    <path d="M3 11 21 3l-8 18-2.6-7.4L3 11zm7.4 2.6L21 3"/>
+  </symbol>
+
+  <!-- Globe: Language / worldwide -->
+  <symbol id="globe" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18"/>
+  </symbol>
+
 </svg>
