@@ -1,0 +1,453 @@
+openapi: 3.0.3
+info:
+  title: Nile Market API
+  version: 1.0.0
+paths:
+  /api/v1/assistant/:
+    post:
+      operationId: assistant_create
+      tags:
+      - assistant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssistantInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssistantInput'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantOutput'
+          description: ''
+  /api/v1/cart/:
+    get:
+      operationId: cart_list
+      tags:
+      - cart
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CartLineOutput'
+          description: ''
+    post:
+      operationId: cart_create
+      tags:
+      - cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CartInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CartInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CartLineOutput'
+          description: ''
+  /api/v1/categories/:
+    get:
+      operationId: categories_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: رقم الصفحة ضمن النتائج المقسمة.
+        schema:
+          type: integer
+      tags:
+      - categories
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCategoryList'
+          description: ''
+  /api/v1/orders/:
+    get:
+      operationId: orders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: رقم الصفحة ضمن النتائج المقسمة.
+        schema:
+          type: integer
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderList'
+          description: ''
+  /api/v1/orders/{public_id}/:
+    get:
+      operationId: orders_retrieve
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/v1/products/:
+    get:
+      operationId: products_list
+      parameters:
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - ar
+          - en
+        description: Override the product text language for storefront suggestions.
+      - name: page
+        required: false
+        in: query
+        description: رقم الصفحة ضمن النتائج المقسمة.
+        schema:
+          type: integer
+      tags:
+      - products
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: ''
+  /api/v1/products/{slug}/:
+    get:
+      operationId: products_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+components:
+  schemas:
+    AssistantInput:
+      type: object
+      properties:
+        message:
+          type: string
+          maxLength: 400
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+      required:
+      - message
+    AssistantLink:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+      required:
+      - title
+      - url
+    AssistantOutput:
+      type: object
+      properties:
+        reply:
+          type: string
+        language:
+          type: string
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssistantLink'
+      required:
+      - language
+      - links
+      - reply
+    CartInput:
+      type: object
+      properties:
+        variant:
+          type: integer
+          maximum: 999999999999999999
+          minimum: 1
+          format: int64
+        quantity:
+          type: integer
+          maximum: 99
+          minimum: 0
+      required:
+      - quantity
+      - variant
+    CartLineOutput:
+      type: object
+      properties:
+        variant:
+          type: integer
+          maximum: 999999999999999999
+          minimum: 1
+          format: int64
+        quantity:
+          type: integer
+          maximum: 99
+          minimum: 0
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+      required:
+      - currency
+      - quantity
+      - unit_price
+      - variant
+    Category:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+      required:
+      - name
+      - slug
+    CurrencyEnum:
+      enum:
+      - EGP
+      type: string
+      description: '* `EGP` - EGP'
+    LanguageEnum:
+      enum:
+      - ar
+      - en
+      type: string
+      description: |-
+        * `ar` - ar
+        * `en` - en
+    MethodEnum:
+      enum:
+      - cod
+      - stripe
+      type: string
+      description: |-
+        * `cod` - الدفع عند الاستلام
+        * `stripe` - الدفع الآمن بالبطاقة
+    Order:
+      type: object
+      properties:
+        public_id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        currency:
+          type: string
+          maxLength: 3
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        tracking:
+          type: string
+          maxLength: 90
+      required:
+      - created_at
+      - method
+      - public_id
+      - total
+    PaginatedCategoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+    PaginatedOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+    PaginatedProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+    Product:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        previous_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        currency:
+          $ref: '#/components/schemas/CurrencyEnum'
+        available:
+          type: boolean
+        url:
+          type: string
+          readOnly: true
+      required:
+      - available
+      - description
+      - name
+      - price
+      - slug
+      - url
+    StatusEnum:
+      enum:
+      - payment
+      - confirmed
+      - shipped
+      - delivered
+      - cancelled
+      type: string
+      description: |-
+        * `payment` - بانتظار الدفع
+        * `confirmed` - مؤكد
+        * `shipped` - تم الشحن
+        * `delivered` - تم التسليم
+        * `cancelled` - ملغى
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

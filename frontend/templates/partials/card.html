@@ -1,0 +1,12 @@
+{% load i18n nile %}{% photo product as image_url %}{% sale_variant product as variant %}
+<article class="product-card">
+ <div class="card-media"><a href="{% url 'product' product.slug %}"><img src="{{ image_url }}" alt="{{ product.name }}" width="356" height="295" loading="lazy"></a>
+ {% if product.featured %}<span class="product-badge">{% translate 'Featured' %}</span>{% elif product.discount %}<span class="product-badge">−{{ product.discount }}%</span>{% endif %}
+ <button class="card-quick" type="button" data-quick-view data-url="{% url 'product' product.slug %}" data-image="{{ image_url }}" data-name="{{ product.name }}" data-price="{% if product.currency == 'USD' %}{{ product.price|usd }}{% else %}{{ product.price|money }}{% endif %}">{% icon 'search' 15 %} <span>{% translate 'Quick view' %}</span></button>
+ <form class="card-save" method="post" action="{% url 'wishlist_change' product.slug %}">{% csrf_token %}<button class="icon-button" aria-label="{% translate 'Save to wishlist' %}">{% icon 'heart' 16 %}</button></form></div>
+ <div class="card-body"><p class="card-category">{{ product.category.name }}</p><h3><a href="{% url 'product' product.slug %}">{{ product.name }}</a></h3>
+ {% if product.currency == 'USD' or product.reference and product.position > 10 %}<span class="stock-label">{% translate 'Demo product' %}</span>{% elif product.rating %}<span class="rating"><span aria-hidden="true">★</span> {{ product.rating|floatformat:1 }}</span>{% else %}<span class="stock-label">{% if variant %}{% translate 'In stock' %}{% else %}{% translate 'Out of stock' %}{% endif %}</span>{% endif %}
+ <div class="price-row"><div><b>{% if product.currency == 'USD' %}{{ product.price|usd }}{% else %}{{ product.price|money }}{% endif %}</b>{% if product.previous_price %}<del>{{ product.previous_price|money }}</del>{% endif %}</div>
+ {% if variant %}{% if product.variants.all|length == 1 %}<form action="{% url 'cart_change' %}" method="post">{% csrf_token %}<input type="hidden" name="variant" value="{{ variant.pk }}"><input type="hidden" name="quantity" value="1"><input type="hidden" name="mode" value="add"><button class="soft icon-button" aria-label="{% translate 'Add to cart' %}">{% icon 'cart' 18 %}</button></form>{% else %}<a class="soft icon-button" href="{% url 'product' product.slug %}" aria-label="{% translate 'Choose a variant' %}">{% icon 'cart' 18 %}</a>{% endif %}{% endif %}</div>
+ </div>
+</article>

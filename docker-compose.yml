@@ -1,0 +1,42 @@
+name: nile-market-dev
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: nile_market
+      POSTGRES_DB: nile_market
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-local-docker-only}
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U nile_market -d nile_market']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  web:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      NILE_ENV: development
+      NILE_DEBUG: '1'
+      POSTGRES_USER: nile_market
+      POSTGRES_DB: nile_market
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-local-docker-only}
+      POSTGRES_HOST: db
+      NILE_SITE_URL: http://localhost:8000
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+    ports: ['127.0.0.1:8000:8000']
+    command: [sh, -ec, 'python backend/manage.py migrate --noinput && python backend/manage.py setup_roles && python backend/manage.py runserver 0.0.0.0:8000 --noreload']
+    volumes: [media:/app/media]
+volumes:
+  pg_data:
+  media:

@@ -1,0 +1,5 @@
+{% load nile %}
+<form class="language-form" action="{% url 'switch_language' %}" method="post"{% if switch_checkout_form %} data-checkout-stage="{% if quote %}switch-review{% else %}switch-details{% endif %}"{% endif %}>
+  {% csrf_token %}<input type="hidden" name="next" value="{{ target_url }}">
+  <button class="language-switch" type="submit" name="language" value="{{ switch_code }}" lang="{{ switch_code }}">{% icon 'globe' 18 %}<span>{{ switch_label }}</span></button>
+</form>

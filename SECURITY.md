@@ -1,0 +1,5 @@
+# Security policy
+
+Report security concerns privately through the repository owner's preferred contact route. Include version, observed behavior, the affected area and relevant logs with secrets and customer data removed. Do not send passwords, full account records, payment data or personal attachments. The project owner should enable GitHub private vulnerability reporting when a repository is created.
+
+For a first VPS rollout, restrict SSH to strong keys and a trusted management route, consider allowlisting staff access or using a VPN/identity proxy with MFA, keep dependencies and base images patched, and run restore and payment checks with staging records. Database and Redis ports are not publicly published by the production Compose file. Restrict Docker administration to trusted operators; Docker access is equivalent to powerful host access. The project is not an audited substitute for PCI, privacy or tax requirements. Never collect card numbers in customer support. All card details belong on provider-hosted checkout.

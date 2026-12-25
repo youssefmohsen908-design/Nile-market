@@ -1,0 +1,87 @@
+name: Nile Market CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-bookworm
+        env:
+          POSTGRES_USER: nile_market
+          POSTGRES_PASSWORD: ci-test-only
+          POSTGRES_DB: nile_market
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U nile_market" --health-interval 5s --health-timeout 4s --health-retries 12
+    env:
+      POSTGRES_DB: nile_market
+      POSTGRES_USER: nile_market
+      POSTGRES_PASSWORD: ci-test-only
+      POSTGRES_HOST: 127.0.0.1
+      PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install --require-hashes -r requirements.txt
+      - run: pip install ruff==0.16.10 pip-audit==2.10.0
+      - run: ruff check . && ruff format --check .
+      - run: python backend/manage.py makemigrations --check --dry-run
+      - run: python backend/manage.py test tests --noinput --verbosity 2
+      - run: python backend/manage.py spectacular --file /tmp/nile-openapi.yaml --validate --fail-on-warn
+      - run: pip-audit --require-hashes -r requirements.txt --disable-pip --ignore-vuln CVE-2026-137940
+      - run: docker compose config --quiet
+  desktop-walkthrough:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-bookworm
+        env:
+          POSTGRES_USER: nile_walkthrough
+          POSTGRES_PASSWORD: ci-walkthrough-db-only
+          POSTGRES_DB: nile_walkthrough
+        ports: ['55476:5432']
+        options: --health-cmd "pg_isready -U nile_walkthrough -d nile_walkthrough" --health-interval 5s --health-timeout 4s --health-retries 12
+    env:
+      NILE_WALKTHROUGH_DB_PASSWORD: ci-walkthrough-db-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install --require-hashes -r requirements.txt
+      - run: pip install playwright==1.66.1 && python -m playwright install --with-deps chromium
+      - name: Verify the isolated browser journey
+        run: |
+          export NILE_WALKTHROUGH_STAFF_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+          python scripts/walkthrough.py run > "$RUNNER_TEMP/walkthrough.log" 2>&1 &
+          server=$!
+          trap 'pkill -TERM -P "$server" || true; kill "$server" || true; wait "$server" || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8876/healthz/; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8876/healthz/
+          python - <<'PY'
+          import os
+          import subprocess
+          import sys
+
+          from scripts.walkthrough import local_environment
+
+          env = local_environment()
+          env['DJANGO_SUPERUSER_PASSWORD'] = os.environ['NILE_WALKTHROUGH_STAFF_PASSWORD']
+          subprocess.run(
+              [sys.executable, 'backend/manage.py', 'createsuperuser', '--noinput', '--email', 'staff@example.test'],
+              env=env,
+              check=True,
+          )
+          PY
+          python scripts/browser_walkthrough.py
+      - run: docker compose -f compose.walkthrough.yml config --quiet

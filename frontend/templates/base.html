@@ -1,0 +1,70 @@
+{% load static i18n nile %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Nile Market{% endblock %}</title>
+  <meta name="description" content="{% block description %}{% translate 'Browse Nile Market for electronics and everyday essentials.' %}{% endblock %}">
+  {% if indexable %}<link rel="canonical" href="{{ canonical_url }}"><link rel="alternate" hreflang="ar" href="{{ alternate_ar }}"><link rel="alternate" hreflang="en" href="{{ alternate_en }}"><link rel="alternate" hreflang="x-default" href="{{ alternate_ar }}">{% else %}<meta name="robots" content="noindex,nofollow">{% endif %}
+  <meta property="og:title" content="{% block og_title %}Nile Market{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{% translate 'Browse Nile Market for electronics and everyday essentials.' %}{% endblock %}">
+  <meta property="og:url" content="{{ canonical_url }}"><meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  {% block meta %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'market/fonts/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'market/style.css' %}">
+  <script defer src="{% static 'market/site.js' %}"></script>
+  {% if walkthrough %}<link rel="stylesheet" href="{% static 'market/video.css' %}">
+  <script defer src="{% static 'market/video.js' %}"></script>{% endif %}
+</head>
+<body>
+<a class="skip" href="#main">{% translate 'Skip to content' %}</a>
+{% if LANGUAGE_BIDI %}{% if store.announcement_ar %}<div class="announcement">{{ store.announcement_ar }}</div>{% endif %}{% else %}{% if store.announcement_en %}<div class="announcement">{{ store.announcement_en }}</div>{% endif %}{% endif %}
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="wordmark" href="{% url 'home' %}"><span class="brand-icon">{% icon 'waves' 26 %}</span><span>{% translate 'Nile Market' %}</span></a>
+    <form class="search" action="{% url 'listing' %}" method="get" role="search">
+      <label class="sr-only" for="search-department">{% translate 'All departments' %}</label>
+      <select name="department" id="search-department"><option value="">{% translate 'All departments' %}</option>{% for dep in departments %}<option value="{{ dep.slug }}">{{ dep.name }}</option>{% endfor %}</select>
+      <label class="sr-only" for="search-query">{% translate 'Search products, brands and more' %}</label>
+      <input id="search-query" type="search" name="q" value="{{ params.q }}" maxlength="100" placeholder="{% translate 'Search products' %}" autocomplete="off" list="search-suggestions" data-suggestions="{% url 'api_products' %}">
+      <datalist id="search-suggestions"></datalist>
+      <button class="search-button" aria-label="{% translate 'Search' %}">{% icon 'search' 22 %}</button>
+    </form>
+    <div class="header-actions">
+      {% if LANGUAGE_BIDI %}{% with target_url=url_en switch_code='en' switch_label='English' %}{% include 'partials/language_switch.html' %}{% endwith %}{% else %}{% with target_url=url_ar switch_code='ar' switch_label='العربية' %}{% include 'partials/language_switch.html' %}{% endwith %}{% endif %}
+      <a href="{% if user.is_authenticated %}{% url 'account' %}{% else %}{% url 'login' %}{% endif %}" aria-label="{% translate 'Account' %}">{% icon 'user' %}<span>{% translate 'Account' %}</span></a>
+      <a href="{% url 'wishlist' %}" aria-label="{% translate 'Wishlist' %}">{% icon 'heart' %}</a>
+      <a href="{% url 'cart' %}" aria-label="{% translate 'Cart' %}">{% icon 'cart' %}<span>{% translate 'Cart' %}</span><b class="cart-count">{{ cart_count }}</b></a>
+    </div>
+  </div>
+  <nav class="nav" aria-label="{% translate 'Main navigation' %}"><div class="wrap nav-row">
+    <a class="nav-all" href="{% url 'listing' %}">{% icon 'menu' %}<span>{% translate 'All departments' %}</span></a>
+    <a href="{% url 'listing' %}?sale=1">{% translate 'Today’s deals' %}</a>
+    {% for dep in departments %}<a href="{% url 'department' dep.slug %}" {% if section == dep %}aria-current="page"{% endif %}>{{ dep.name }}</a>{% endfor %}
+    {% for item in foot_pages %}{% if item.navigation %}<a href="{% url 'policy' item.slug %}">{{ item.name }}</a>{% endif %}{% endfor %}
+    <a class="nav-help" href="{% url 'help' %}">{% translate 'Help center' %}</a>
+  </div></nav>
+</header>
+<main id="main" class="site-main" tabindex="-1">
+  {% if messages %}<div class="wrap notices" aria-live="polite">{% for message in messages %}<div class="notice {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><div class="wrap footer-row">
+  <a class="wordmark" href="{% url 'home' %}"><span class="brand-icon">{% icon 'waves' 20 %}</span><span>{% translate 'Nile Market' %}</span></a>
+  <nav aria-label="{% translate 'Footer' %}"><a href="{% url 'help' %}">{% translate 'Help center' %}</a>{% for item in foot_pages %}<a href="{% url 'policy' item.slug %}">{{ item.name }}</a>{% endfor %}</nav>
+  <span class="footer-label">{% translate 'Shop with confidence' %}</span>
+</div></footer>
+{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'product' or request.resolver_match.url_name == 'listing' or request.resolver_match.url_name == 'department' %}
+<aside id="assistant" class="assistant{% if request.resolver_match.url_name == 'home' %} assistant-home{% endif %}" aria-label="{% translate 'Nile Market AI Assistant' %}">
+  <div class="assistant-head"><span class="assistant-icon">{% icon 'spark' 22 %}</span><div><b>{% translate 'Nile Assistant' %}</b><small>{% translate 'Shopping guide' %}</small></div><button class="icon-button" data-assistant-close type="button" aria-label="{% translate 'Close assistant' %}">{% icon 'close' %}</button></div>
+  <div id="assistant-feed" class="assistant-feed" role="log" aria-live="polite"><p class="bubble">{% translate 'Welcome to Nile Market! I’m your intelligent shopping assistant. I can help you find products, track orders, understand store policies, and contact our support team.' %}</p></div>
+  <form class="assistant-form" data-assistant action="{% url 'api_assistant' %}" method="post" data-error="{% translate 'The assistant is temporarily unavailable.' %}">{% csrf_token %}
+    <label class="sr-only" for="assistant-input">{% translate 'Ask about a product…' %}</label><input id="assistant-input" name="message" maxlength="400" placeholder="{% translate 'Ask about a product…' %}" required><button class="primary icon-button" aria-label="{% translate 'Send' %}">{% icon 'send' 18 %}</button>
+  </form>
+</aside>
+<button class="assistant-toggle primary" data-assistant-toggle aria-expanded="false" aria-controls="assistant" aria-label="{% translate 'Open assistant' %}">{% icon 'spark' 21 %}</button>
+{% endif %}
+<dialog id="quick-view" class="panel" aria-labelledby="quick-view-title"><form method="dialog"><button class="icon-button" aria-label="{% translate 'Close' %}">{% icon 'close' 20 %}</button></form><img alt="" width="360" height="290"><h2 id="quick-view-title"></h2><p></p><a class="primary button" href="{% url 'listing' %}">{% translate 'View product' %}</a></dialog>
+</body>
+</html>

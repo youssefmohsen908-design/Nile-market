@@ -1,0 +1,12 @@
+# Normalize text line endings to LF in the repository.
+* text=auto eol=lf
+
+# Binary assets: never diff or normalize them.
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.mo binary
+*.age binary
+*.dump binary
+*.zip binary

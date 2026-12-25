@@ -1,0 +1,40 @@
+limit_req_zone $binary_remote_addr zone=store_api:10m rate=20r/s;
+log_format nile_no_query '$remote_addr [$time_local] $request_method $status $body_bytes_sent $request_time';
+server {
+    listen 80 default_server;
+    server_name _;
+    access_log /var/log/nginx/access.log nile_no_query;
+    location /.well-known/acme-challenge/ { root /var/www/acme; }
+    location / { return 308 https://${NILE_DOMAIN}$request_uri; }
+}
+server {
+    listen 443 ssl default_server;
+    server_name ${NILE_DOMAIN};
+    ssl_certificate /etc/letsencrypt/live/${NILE_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${NILE_DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:nile_tls:10m;
+    ssl_session_timeout 8h;
+    ssl_session_tickets off;
+    server_tokens off;
+    client_max_body_size 3m;
+    client_body_timeout 10s;
+    access_log /var/log/nginx/access.log nile_no_query;
+    if ($host != ${NILE_DOMAIN}) { return 444; }
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header Connection '';
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 32s;
+    limit_req_status 429;
+    location /media/ { return 404; }
+    location = /healthz/ { return 404; }
+    location /api/ {
+        limit_req zone=store_api burst=35 nodelay;
+        proxy_pass http://web:8000;
+    }
+    location / { proxy_pass http://web:8000; }
+}

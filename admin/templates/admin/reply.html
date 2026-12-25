@@ -1,0 +1,1 @@
+{% extends 'admin/base_site.html' %}{% load i18n %}{% block content %}<h1>{% translate 'Reply to customer' %}: {{ ticket.subject }}</h1><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button type="submit">{% translate 'Send reply' %}</button></form>{% endblock %}

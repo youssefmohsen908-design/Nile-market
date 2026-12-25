@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}{{ page_content.name }} | Nile Market{% endblock %}{% block description %}{{ page_content.text|striptags|truncatechars:155 }}{% endblock %}
+{% block content %}<div class="wrap inner-page"><h1>{{ page_content.name }}</h1><div class="panel content-panel prose">{{ page_content.text }}</div></div>{% endblock %}

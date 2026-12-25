@@ -1,0 +1,5 @@
+# Search and discovery
+
+Public products and department HTML are rendered by Django before JavaScript. Each indexable route has a canonical URL and reciprocal `hreflang` links for `/ar/`, `/en/`, and Arabic `x-default`. Product metadata and Schema.org `Product`/`Offer` markup read name, price, currency and availability from PostgreSQL. Search/filter results, accounts, checkout, receipts, admin, API and attachment routes are not discoverable by design. Robots settings are not authorization controls; private routes enforce access independently.
+
+Start with `NILE_INDEXABLE=0`. After adding real inventory, policies and the HTTPS domain, set `NILE_INDEXABLE=1`, request public product and department URLs and `sitemap.xml`, validate the product HTML with Google's Rich Results Test and inspect both languages in Search Console. Submit the verified sitemap only from the owner's search property. No ranking or index inclusion is guaranteed. AI search tools can read the same semantic public content subject to each tool's policies; the project makes no promise of inclusion and does not automate submission.

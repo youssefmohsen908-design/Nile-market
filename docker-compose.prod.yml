@@ -1,0 +1,79 @@
+name: nile-market
+x-app: &app
+  build: .
+  image: nile-market-app:local
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  env_file: [.env]
+  environment:
+    NILE_ENV: production
+    POSTGRES_HOST: db
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  networks: [services, egress]
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    networks: [services]
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    command: [redis-server, --appendonly, 'yes', --requirepass, '${REDIS_PASSWORD:?set REDIS_PASSWORD}']
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [services]
+  web:
+    <<: *app
+    volumes: [media:/app/media]
+    command: [sh, -ec, 'python backend/manage.py collectstatic --noinput && exec gunicorn --chdir /app/backend --bind 0.0.0.0:8000 --worker-class gthread --workers "$${GUNICORN_WORKERS:-2}" --threads 4 --timeout 30 --error-logfile - config.wsgi:application']
+    healthcheck:
+      test: [CMD, python, /app/docker/probe.py]
+      interval: 12s
+      timeout: 5s
+      retries: 6
+  worker:
+    <<: *app
+    command: [celery, -A, config, worker, --loglevel=INFO, --concurrency=2, --without-gossip, --without-mingle]
+  beat:
+    <<: *app
+    command: [celery, -A, config, beat, --loglevel=INFO, '--schedule=/tmp/nile-celerybeat']
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on: {web: {condition: service_healthy}}
+    environment:
+      NILE_DOMAIN: ${NILE_DOMAIN:?set NILE_DOMAIN}
+      NGINX_ENVSUBST_FILTER: '^NILE_DOMAIN$'
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./nginx/store.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./nginx/acme:/var/www/acme:ro
+    networks: [egress]
+volumes:
+  pg_data:
+  redis_data:
+  media:
+networks:
+  services:
+    internal: true
+  egress:

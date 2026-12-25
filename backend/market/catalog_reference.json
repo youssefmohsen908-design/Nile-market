@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "wave",
+    "category": "headphones",
+    "name_en": "Wave Wireless Headphones",
+    "name_ar": "سماعات ويف اللاسلكية",
+    "price": "1499.00",
+    "currency": "EGP",
+    "featured": true,
+    "asset": "wave.webp",
+    "reference_only": true
+  },
+  {
+    "slug": "pebble",
+    "category": "earbuds",
+    "name_en": "Pebble Wireless Earbuds",
+    "name_ar": "سماعات بيبل اللاسلكية",
+    "price": "899.00",
+    "currency": "EGP",
+    "featured": false,
+    "asset": "pebble.webp",
+    "reference_only": true
+  },
+  {
+    "slug": "pulse",
+    "category": "smartwatches",
+    "name_en": "Pulse Smartwatch",
+    "name_ar": "ساعة بالس الذكية",
+    "price": "1299.00",
+    "currency": "EGP",
+    "featured": true,
+    "asset": "pulse.webp",
+    "reference_only": true
+  },
+  {
+    "slug": "drift",
+    "category": "speakers",
+    "name_en": "Drift Portable Speaker",
+    "name_ar": "مكبر صوت دريفت المحمول",
+    "price": "749.00",
+    "currency": "EGP",
+    "featured": false,
+    "asset": "drift.webp",
+    "reference_only": true
+  }
+]

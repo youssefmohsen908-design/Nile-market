@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% load i18n %}{% block title %}{% translate 'Help center' %} | Nile Market{% endblock %}
+{% block content %}<div class="wrap inner-page"><h1>{% translate 'Help center' %}</h1><div class="panel content-panel"><p>{% translate 'Contact Nile Market with shopping, delivery, or order questions.' %}</p><a class="primary button" href="{% url 'tickets' %}">{% translate 'Open support form' %}</a>{% if store.contact_email %}<p><a href="mailto:{{ store.contact_email }}">{{ store.contact_email }}</a></p>{% endif %}</div></div>{% endblock %}

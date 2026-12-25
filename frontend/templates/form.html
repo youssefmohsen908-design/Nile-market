@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% load i18n %}{% block title %}{{ heading }} | Nile Market{% endblock %}
+{% block content %}<div class="center-shell"><section class="panel form-card"><h1>{{ heading }}</h1>{% if form or action_only %}<form method="post" {% if upload %}enctype="multipart/form-data"{% endif %}>{% csrf_token %}{{ form.as_p }}<button class="primary full">{{ submit }}</button></form>{% endif %}<p><a href="{% url 'home' %}">{% translate 'Back to the store' %}</a></p></section></div>{% endblock %}

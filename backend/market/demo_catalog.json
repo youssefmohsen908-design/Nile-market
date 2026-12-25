@@ -1,0 +1,23 @@
+[
+  ["fashion", "Fashion", "الملابس", "clothing", "Clothing", "ملابس", [
+    ["linen-shirt", "Linen Blend Shirt", "قميص بمزيج الكتان", "599.00", "shirt"],
+    ["cotton-hoodie", "Cotton Lounge Hoodie", "هودي قطني مريح", "799.00", "hoodie"]]],
+  ["shoes", "Shoes", "الأحذية", "footwear", "Footwear", "أحذية", [
+    ["everyday-sneakers", "Everyday Sneakers", "حذاء رياضي للاستخدام اليومي", "899.00", "shoe"],
+    ["canvas-slip-ons", "Canvas Slip-ons", "حذاء قماشي سهل الارتداء", "649.00", "slip"]]],
+  ["vegetables", "Vegetables", "الخضروات", "fresh-vegetables", "Fresh vegetables", "خضروات طازجة", [
+    ["vine-tomatoes", "Vine Tomatoes · 1 kg", "طماطم طازجة · ١ كجم", "42.00", "tomato"],
+    ["fresh-carrots", "Fresh Carrots · 1 kg", "جزر طازج · ١ كجم", "37.00", "carrot"]]],
+  ["fruits", "Fruit", "الفواكه", "fresh-fruit", "Fresh fruit", "فواكه طازجة", [
+    ["crisp-apples", "Crisp Apples · 1 kg", "تفاح مقرمش · ١ كجم", "92.00", "apple"],
+    ["sweet-oranges", "Sweet Oranges · 1 kg", "برتقال حلو · ١ كجم", "46.00", "orange"]]],
+  ["meat-poultry", "Meat & poultry", "اللحوم والدواجن", "meat-and-poultry", "Meat and poultry", "لحوم ودواجن", [
+    ["beef-steaks", "Beef Steaks · 500 g", "شرائح لحم بقري · ٥٠٠ جم", "285.00", "steak"],
+    ["chicken-breast", "Chicken Breast · 500 g", "صدور دجاج · ٥٠٠ جم", "119.00", "chicken"]]],
+  ["dairy", "Dairy", "منتجات الألبان", "milk-and-dairy", "Milk and dairy", "حليب وألبان", [
+    ["whole-milk", "Whole Milk · 1 L", "حليب كامل الدسم · ١ لتر", "59.00", "milk"],
+    ["plain-yogurt", "Plain Yogurt · 500 g", "زبادي سادة · ٥٠٠ جم", "48.00", "yogurt"]]],
+  ["grocery", "Grocery", "البقالة", "pantry", "Pantry staples", "أساسيات البقالة", [
+    ["white-rice", "White Rice · 1 kg", "أرز أبيض · ١ كجم", "56.00", "rice"],
+    ["ground-coffee", "Ground Coffee · 250 g", "قهوة مطحونة · ٢٥٠ جم", "165.00", "coffee"]]]
+]

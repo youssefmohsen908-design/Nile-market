@@ -1,0 +1,12 @@
+# Security audit and residual risks
+
+| Area | Implemented or observed | Before public use |
+| --- | --- | --- |
+| Authentication | Argon2 first, password validation, expiring constrained six-digit verification codes, authenticated password reset, POST-only logout, login quotas | Verify production SMTP, support recovery and force staff MFA at the VPS identity boundary. No built-in staff MFA is claimed. |
+| Authorization | Account and API orders/tickets/addresses/attachments are ownership-scoped, staff access checks view and change permissions separately | Review assignable groups against real job roles; do not grant `is_superuser` or refund permissions broadly. |
+| Input and web controls | Django ORM, autoescaping, CSRF including anonymous assistant POST, HTTPS-only cookies and proxy forwarding, allowlisted image decoders, non-public customer uploads, CSP, no frames | Stage an independent review, test proxy headers with the chosen CDN and confirm malware/privacy requirements before accepting uploads. |
+| Commerce | Decimal totals, transaction guards, signed/mode-checked provider webhooks, recorded payment IDs and replay deduplication | Verify Stripe merchant eligibility, EGP settlement, key and webhook ownership, real test-mode events and refund behavior on representative data. Never infer payment from a redirect. |
+| Encryption | TLS boundary, Argon2 password hashing, protected app secrets, age-encrypted backup script | Configure encrypted storage and transport for the chosen managed/distributed services. Plaintext PII still exists to authorized application/database roles. Redact logs and define deletion/retention. |
+| Platform | Production Django checks and one intended opt-in HSTS preload warning; container and host hardening instructions | Scan images/OS and rotate secrets on the owned server. Have a restore, monitoring, DDoS and incident process. |
+
+Pinned Python dependency scan found published advisories in initial DRF and Pillow pins. Both were upgraded. The remaining reported exception, CVE-2026-137940, concerns Pillow ImageMath arithmetic. Nile Market does not import or call ImageMath; upload opening is explicitly limited to JPEG, PNG and WebP and re-encodes to JPEG. At scan time no fixed version was reported. CI ignores that one ID only and fails on new non-exempt reports. Re-evaluate the exception with updates. The audit is limited to published advisories and checked flows; it does not prove the absence of bugs or cover the kernel, TLS endpoint, accounts or host configuration.

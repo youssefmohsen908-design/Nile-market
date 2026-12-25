@@ -1,0 +1,2 @@
+{% extends 'admin/login.html' %}{% load i18n %}
+{% block content %}{{ block.super }}<p class="ops-recovery"><a href="{% url 'password_reset' %}">{% translate 'Reset password' %}</a></p>{% endblock %}
