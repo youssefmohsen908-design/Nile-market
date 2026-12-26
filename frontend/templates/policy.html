@@ -1,2 +1,31 @@
-{% extends 'base.html' %}{% block title %}{{ page_content.name }} | Nile Market{% endblock %}{% block description %}{{ page_content.text|striptags|truncatechars:155 }}{% endblock %}
-{% block content %}<div class="wrap inner-page"><h1>{{ page_content.name }}</h1><div class="panel content-panel prose">{{ page_content.text }}</div></div>{% endblock %}
+{% extends 'base.html' %}
+
+{# ============================================================
+   1) العناوين والبيانات الوصفية (Meta)
+   ============================================================ #}
+{% block title %}
+  {{ page_content.name }} | Nile Market
+{% endblock %}
+
+{% block description %}
+  {{ page_content.text|striptags|truncatechars:155 }}
+{% endblock %}
+
+{# ============================================================
+   2) محتوى الصفحة: صفحة محتوى ثابت (CMS)
+   ============================================================ #}
+{% block content %}
+
+  <div class="wrap inner-page">
+
+    {# ------- عنوان الصفحة ------- #}
+    <h1>{{ page_content.name }}</h1>
+
+    {# ------- نص الصفحة ------- #}
+    <div class="panel content-panel prose">
+      {{ page_content.text }}
+    </div>
+
+  </div>
+
+{% endblock %}
