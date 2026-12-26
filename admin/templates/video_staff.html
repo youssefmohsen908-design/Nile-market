@@ -1,6 +1,59 @@
 {% extends 'admin/base_site.html' %}
+
+{# ============================================================
+   إعدادات الصفحة
+   ============================================================ #}
 {% block bodyclass %}video-admin-login{% endblock %}
 {% block content_title %}{% endblock %}
 {% block nav-sidebar %}{% endblock %}
-{% block content %}<div class="video-ops-auth"><p class="video-demo-chip">LOCAL STAFF DEMO</p><h1>{{ title }}</h1>{% if verify %}<p>Enter the six-digit code sent to the local demo inbox.</p>{% else %}<p>Use your staff account to open Nile Market Operations.</p>{% endif %}
-<form method="post" autocomplete="off">{% csrf_token %}{{ form.non_field_errors }}{% if verify %}{{ form.code.errors }}<label for="id_code">Verification code</label>{{ form.code }}{% else %}{{ form.username.errors }}<label for="id_username">Email address</label>{{ form.username }}{{ form.password.errors }}<label for="id_password">Password</label>{{ form.password }}{% endif %}<button type="submit" class="video-ops-button">{% if verify %}Verify and sign in{% else %}Continue{% endif %}</button></form></div>{% endblock %}
+
+{# ============================================================
+   محتوى الصفحة
+   ============================================================ #}
+{% block content %}
+<div class="video-ops-auth">
+
+  {# شارة الوضع التجريبي #}
+  <p class="video-demo-chip">LOCAL STAFF DEMO</p>
+
+  {# عنوان الصفحة #}
+  <h1>{{ title }}</h1>
+
+  {# وصف الخطوة الحالية (تحقق ثنائي / تسجيل دخول عادي) #}
+  {% if verify %}
+    <p>Enter the six-digit code sent to the local demo inbox.</p>
+  {% else %}
+    <p>Use your staff account to open Nile Market Operations.</p>
+  {% endif %}
+
+  {# نموذج الإدخال #}
+  <form method="post" autocomplete="off">
+    {% csrf_token %}
+
+    {# أخطاء عامة للنموذج #}
+    {{ form.non_field_errors }}
+
+    {% if verify %}
+      {# ------- حالة التحقق الثنائي: حقل الكود فقط ------- #}
+      {{ form.code.errors }}
+      <label for="id_code">Verification code</label>
+      {{ form.code }}
+    {% else %}
+      {# ------- حالة تسجيل الدخول: البريد وكلمة المرور ------- #}
+      {{ form.username.errors }}
+      <label for="id_username">Email address</label>
+      {{ form.username }}
+
+      {{ form.password.errors }}
+      <label for="id_password">Password</label>
+      {{ form.password }}
+    {% endif %}
+
+    {# زر الإرسال (نصّه يتغير حسب الخطوة) #}
+    <button type="submit" class="video-ops-button">
+      {% if verify %}Verify and sign in{% else %}Continue{% endif %}
+    </button>
+  </form>
+
+</div>
+{% endblock %}
