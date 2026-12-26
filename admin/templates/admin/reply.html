@@ -1,1 +1,27 @@
-{% extends 'admin/base_site.html' %}{% load i18n %}{% block content %}<h1>{% translate 'Reply to customer' %}: {{ ticket.subject }}</h1><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button type="submit">{% translate 'Send reply' %}</button></form>{% endblock %}
+{% extends 'admin/base_site.html' %}
+{% load i18n %}
+
+{# ============================================================
+   محتوى الصفحة: الرد على تذكرة عميل (customer ticket)
+   ============================================================ #}
+{% block content %}
+
+  {# ------- العنوان: موضوع التذكرة ------- #}
+  <h1>
+    {% translate 'Reply to customer' %}: {{ ticket.subject }}
+  </h1>
+
+  {# ------- نموذج الرد (يدعم رفع المرفقات) ------- #}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {# ------- حقول النموذج كاملة (تُعرض كفقرات) ------- #}
+    {{ form.as_p }}
+
+    {# ------- زر الإرسال ------- #}
+    <button type="submit">
+      {% translate 'Send reply' %}
+    </button>
+  </form>
+
+{% endblock %}
