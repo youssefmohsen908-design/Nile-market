@@ -1,4 +1,143 @@
-{% extends 'base.html' %}{% load i18n %}{% block title %}{% translate 'Account' %} | Nile Market{% endblock %}
-{% block content %}<div class="wrap inner-page"><h1>{% translate 'Your account' %}</h1><p>{{ user.email }}</p><div class="button-row"><a class="soft button" href="{% url 'orders' %}">{% translate 'Your orders' %}</a><a class="soft button" href="{% url 'wishlist' %}">{% translate 'Wishlist' %}</a><a class="soft button" href="{% url 'tickets' %}">{% translate 'Support tickets' %}</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="soft">{% translate 'Sign out' %}</button></form></div>
-<div class="checkout-layout home-section"><section class="panel content-panel"><h2>{% translate 'Profile and preferences' %}</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">{% translate 'Save' %}</button></form></section><aside class="panel content-panel"><h2>{% translate 'Address book' %}</h2>{% for addr in addresses %}<div class="summary-row"><a href="{% url 'address_edit' addr.pk %}">{{ addr.label }}</a><form method="post" action="{% url 'address_delete' addr.pk %}">{% csrf_token %}<button class="text-button">{% translate 'Delete' %}</button></form></div>{% empty %}<p>{% translate 'No saved addresses.' %}</p>{% endfor %}<a class="soft button" href="{% url 'address_new' %}">{% translate 'Add address' %}</a>
-{% if alerts %}<h2>{% translate 'Notifications' %}</h2>{% for alert in alerts %}<div class="summary-row">{% if alert.kind == 'support_reply' %}<a href="{% url 'ticket' alert.resource %}">{% translate 'New support reply' %}</a>{% else %}<a href="{% url 'order_detail' alert.resource %}">{% translate 'Order updated' %}</a>{% endif %}<form action="{% url 'read_alert' alert.pk %}" method="post">{% csrf_token %}<button class="text-button">{% translate 'Mark as read' %}</button></form></div>{% endfor %}{% endif %}</aside></div></div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n %}
+
+{# ============================================================
+   1) عنوان الصفحة: الحساب (Account)
+   ============================================================ #}
+{% block title %}
+  {% translate 'Account' %} | Nile Market
+{% endblock %}
+
+{# ============================================================
+   2) محتوى الصفحة: حساب المستخدم
+   ============================================================ #}
+{% block content %}
+
+  <div class="wrap inner-page">
+
+    {# ------- عنوان الصفحة + البريد الإلكتروني ------- #}
+    <h1>{% translate 'Your account' %}</h1>
+    <p>{{ user.email }}</p>
+
+    {# ------------------------------------------------------------
+       2-أ) أزرار الإجراءات السريعة
+       ------------------------------------------------------------ #}
+    <div class="button-row">
+
+      {# ------- الطلبات ------- #}
+      <a class="soft button" href="{% url 'orders' %}">
+        {% translate 'Your orders' %}
+      </a>
+
+      {# ------- المفضلة ------- #}
+      <a class="soft button" href="{% url 'wishlist' %}">
+        {% translate 'Wishlist' %}
+      </a>
+
+      {# ------- تذاكر الدعم ------- #}
+      <a class="soft button" href="{% url 'tickets' %}">
+        {% translate 'Support tickets' %}
+      </a>
+
+      {# ------- تسجيل الخروج ------- #}
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="soft">{% translate 'Sign out' %}</button>
+      </form>
+
+    </div>
+
+    {# ------------------------------------------------------------
+       2-ب) تخطيط عمودين: الملف الشخصي + دفتر العناوين/الإشعارات
+       ------------------------------------------------------------ #}
+    <div class="checkout-layout home-section">
+
+      {# ==========================================================
+         2-ب-1) لوحة الملف الشخصي والتفضيلات
+         ========================================================== #}
+      <section class="panel content-panel">
+
+        <h2>{% translate 'Profile and preferences' %}</h2>
+
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button class="primary">{% translate 'Save' %}</button>
+        </form>
+
+      </section>
+
+      {# ==========================================================
+         2-ب-2) العمود الجانبي: دفتر العناوين + الإشعارات
+         ========================================================== #}
+      <aside class="panel content-panel">
+
+        {# ------- دفتر العناوين ------- #}
+        <h2>{% translate 'Address book' %}</h2>
+
+        {% for addr in addresses %}
+          <div class="summary-row">
+
+            {# ------- رابط تعديل العنوان ------- #}
+            <a href="{% url 'address_edit' addr.pk %}">
+              {{ addr.label }}
+            </a>
+
+            {# ------- زر حذف العنوان ------- #}
+            <form method="post" action="{% url 'address_delete' addr.pk %}">
+              {% csrf_token %}
+              <button class="text-button">{% translate 'Delete' %}</button>
+            </form>
+
+          </div>
+        {% empty %}
+
+          {# ------- حالة عدم وجود عناوين ------- #}
+          <p>{% translate 'No saved addresses.' %}</p>
+
+        {% endfor %}
+
+        {# ------- زر إضافة عنوان ------- #}
+        <a class="soft button" href="{% url 'address_new' %}">
+          {% translate 'Add address' %}
+        </a>
+
+        {# ======================================================
+           الإشعارات (Alerts)
+           ====================================================== #}
+        {% if alerts %}
+
+          <h2>{% translate 'Notifications' %}</h2>
+
+          {% for alert in alerts %}
+            <div class="summary-row">
+
+              {# ------- رابط الإشعار حسب نوعه ------- #}
+              {% if alert.kind == 'support_reply' %}
+                <a href="{% url 'ticket' alert.resource %}">
+                  {% translate 'New support reply' %}
+                </a>
+              {% else %}
+                <a href="{% url 'order_detail' alert.resource %}">
+                  {% translate 'Order updated' %}
+                </a>
+              {% endif %}
+
+              {# ------- زر تعليم الإشعار كمقروء ------- #}
+              <form action="{% url 'read_alert' alert.pk %}" method="post">
+                {% csrf_token %}
+                <button class="text-button">{% translate 'Mark as read' %}</button>
+              </form>
+
+            </div>
+          {% endfor %}
+
+        {% endif %}
+
+      </aside>
+
+    </div>
+
+  </div>
+
+{% endblock %}
