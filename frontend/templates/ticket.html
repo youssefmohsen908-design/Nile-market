@@ -1,3 +1,83 @@
-{% extends 'base.html' %}{% load i18n %}{% block title %}{{ ticket.subject }} | Nile Market{% endblock %}
-{% block content %}<div class="wrap inner-page"><h1>{{ ticket.subject }}</h1><p>{{ ticket.get_status_display }}</p><div class="panel content-panel"><h2>{% translate 'Conversation' %}</h2>{% for message in page %}<article class="thread-message"><b>{% if message.from_staff %}{% translate 'Nile Market support' %}{% else %}{% translate 'You' %}{% endif %}</b><small>{{ message.created_at|date:'DATETIME_FORMAT' }}</small><p class="prose">{{ message.body }}</p>{% if message.attachment %}<a href="{% url 'attachment' 'ticket' message.pk %}">{% translate 'Download image' %}</a>{% endif %}</article>{% endfor %}{% include 'partials/pagination.html' %}
-{% if ticket.status != 'closed' and ticket.status != 'resolved' %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="primary">{% translate 'Send reply' %}</button></form>{% endif %}</div></div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n %}
+
+{# ============================================================
+   عنوان الصفحة: موضوع التذكرة
+   ============================================================ #}
+{% block title %}
+  {{ ticket.subject }} | Nile Market
+{% endblock %}
+
+{# ============================================================
+   محتوى الصفحة: عرض محادثة تذكرة الدعم
+   ============================================================ #}
+{% block content %}
+
+  <div class="wrap inner-page">
+
+    {# ------------------------------------------------------------
+       1) ترويسة التذكرة: الموضوع + الحالة
+       ------------------------------------------------------------ #}
+    <h1>{{ ticket.subject }}</h1>
+    <p>{{ ticket.get_status_display }}</p>
+
+    {# ------------------------------------------------------------
+       2) لوحة المحادثة
+       ------------------------------------------------------------ #}
+    <div class="panel content-panel">
+      <h2>{% translate 'Conversation' %}</h2>
+
+      {# ==========================================================
+         2-أ) قائمة الرسائل
+         ========================================================== #}
+      {% for message in page %}
+
+        <article class="thread-message">
+
+          {# ------- المرسل: الدعم أم العميل ------- #}
+          <b>
+            {% if message.from_staff %}
+              {% translate 'Nile Market support' %}
+            {% else %}
+              {% translate 'You' %}
+            {% endif %}
+          </b>
+
+          {# ------- وقت الإرسال ------- #}
+          <small>{{ message.created_at|date:'DATETIME_FORMAT' }}</small>
+
+          {# ------- نص الرسالة ------- #}
+          <p class="prose">{{ message.body }}</p>
+
+          {# ------- مرفق (إن وُجد) ------- #}
+          {% if message.attachment %}
+            <a href="{% url 'attachment' 'ticket' message.pk %}">
+              {% translate 'Download image' %}
+            </a>
+          {% endif %}
+
+        </article>
+
+      {% endfor %}
+
+      {# ------- التنقل بين الصفحات ------- #}
+      {% include 'partials/pagination.html' %}
+
+      {# ==========================================================
+         2-ب) نموذج الرد (يظهر فقط إذا كانت التذكرة غير مغلقة/محلولة)
+         ========================================================== #}
+      {% if ticket.status != 'closed' and ticket.status != 'resolved' %}
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button class="primary">
+            {% translate 'Send reply' %}
+          </button>
+        </form>
+      {% endif %}
+
+    </div>
+
+  </div>
+
+{% endblock %}
