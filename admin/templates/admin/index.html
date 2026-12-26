@@ -1,8 +1,80 @@
-{% extends 'admin/base_site.html' %}{% load i18n static %}
+{% extends 'admin/base_site.html' %}
+{% load i18n static %}
+
+{# ============================================================
+   محتوى الصفحة: نظرة عامة على المتجر (Store overview)
+   ============================================================ #}
 {% block content %}
-<div class="ops-intro"><p class="ops-kicker">NILE MARKET / OPERATIONS</p><h1>{% translate 'Store overview' %}</h1><p>{% translate 'Manage the catalog, fulfillment and customer support.' %}</p></div>
-{% if cards %}<div class="ops-cards">{% for label, value in cards %}<div class="ops-card"><span>{{ label }}</span><strong>{{ value }}</strong></div>{% endfor %}</div>{% endif %}
-{% if trend or popular %}<div class="ops-charts">{% if trend %}<section class="ops-card"><h2>{% translate 'Delivered order value by day' %}</h2>{% for row in trend %}<div class="ops-bar"><span>{{ row.day|date:'M j' }}</span><meter min="0" max="100" value="{{ row.percentage }}">{{ row.percentage }}%</meter><b>{{ row.total }}</b></div>{% endfor %}</section>{% endif %}
-{% if popular %}<section class="ops-card"><h2>{% translate 'Best sellers by delivered quantity' %}</h2>{% for row in popular %}<div class="ops-bar"><span>{{ row.name_en }}</span><b>{{ row.units }}</b></div>{% endfor %}</section>{% endif %}</div>{% endif %}
-<div class="ops-apps">{% include 'admin/app_list.html' with app_list=app_list show_changelinks=True %}</div>
+
+  {# ------------------------------------------------------------
+     1) القسم الترحيبي (Intro)
+     ------------------------------------------------------------ #}
+  <div class="ops-intro">
+    <p class="ops-kicker">NILE MARKET / OPERATIONS</p>
+    <h1>{% translate 'Store overview' %}</h1>
+    <p>{% translate 'Manage the catalog, fulfillment and customer support.' %}</p>
+  </div>
+
+  {# ------------------------------------------------------------
+     2) بطاقات المؤشرات (Cards)
+     كل بطاقة: label + value
+     ------------------------------------------------------------ #}
+  {% if cards %}
+    <div class="ops-cards">
+      {% for label, value in cards %}
+        <div class="ops-card">
+          <span>{{ label }}</span>
+          <strong>{{ value }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {# ------------------------------------------------------------
+     3) الرسوم البيانية (Charts)
+     - trend:   قيمة الطلبات المُسلَّمة حسب اليوم (شريط meter)
+     - popular: الأكثر مبيعًا حسب الكمية المُسلَّمة
+     ------------------------------------------------------------ #}
+  {% if trend or popular %}
+    <div class="ops-charts">
+
+      {# ------- 3-أ) الاتجاه اليومي ------- #}
+      {% if trend %}
+        <section class="ops-card">
+          <h2>{% translate 'Delivered order value by day' %}</h2>
+          {% for row in trend %}
+            <div class="ops-bar">
+              <span>{{ row.day|date:'M j' }}</span>
+              <meter min="0" max="100" value="{{ row.percentage }}">
+                {{ row.percentage }}%
+              </meter>
+              <b>{{ row.total }}</b>
+            </div>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      {# ------- 3-ب) الأكثر مبيعًا ------- #}
+      {% if popular %}
+        <section class="ops-card">
+          <h2>{% translate 'Best sellers by delivered quantity' %}</h2>
+          {% for row in popular %}
+            <div class="ops-bar">
+              <span>{{ row.name_en }}</span>
+              <b>{{ row.units }}</b>
+            </div>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+    </div>
+  {% endif %}
+
+  {# ------------------------------------------------------------
+     4) قائمة التطبيقات (Django admin app_list)
+     ------------------------------------------------------------ #}
+  <div class="ops-apps">
+    {% include 'admin/app_list.html' with app_list=app_list show_changelinks=True %}
+  </div>
+
 {% endblock %}
