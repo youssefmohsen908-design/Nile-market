@@ -1,1 +1,40 @@
-{% extends 'admin/base_site.html' %}{% load i18n %}{% block content %}<h1>{% translate 'Adjust inventory' %}: {{ variant.sku }}</h1><p>{% translate 'Enter a positive number to add units or a negative number to remove units.' %}</p><form method="post">{% csrf_token %}<input name="action" value="inventory_adjust" type="hidden"><input name="_selected_action" value="{{ variant.pk }}" type="hidden"><input name="apply_adjustment" value="1" type="hidden"><label for="delta">{% translate 'Unit adjustment' %}</label><input id="delta" name="delta" type="number" required><button type="submit">{% translate 'Apply adjustment' %}</button></form>{% endblock %}
+{% extends 'admin/base_site.html' %}
+{% load i18n %}
+
+{# ============================================================
+   محتوى الصفحة: تعديل المخزون لمتغير منتج (variant)
+   ============================================================ #}
+{% block content %}
+
+  {# ------- العنوان ------- #}
+  <h1>
+    {% translate 'Adjust inventory' %}: {{ variant.sku }}
+  </h1>
+
+  {# ------- وصف الإجراء للمستخدم ------- #}
+  <p>
+    {% translate 'Enter a positive number to add units or a negative number to remove units.' %}
+  </p>
+
+  {# ------- نموذج التعديل ------- #}
+  <form method="post">
+    {% csrf_token %}
+
+    {# الحقول المخفية (بيانات الإجراء) #}
+    <input name="action" value="inventory_adjust" type="hidden">
+    <input name="_selected_action" value="{{ variant.pk }}" type="hidden">
+    <input name="apply_adjustment" value="1" type="hidden">
+
+    {# ------- حقل الكمية (delta) ------- #}
+    <label for="delta">
+      {% translate 'Unit adjustment' %}
+    </label>
+    <input id="delta" name="delta" type="number" required>
+
+    {# ------- زر التطبيق ------- #}
+    <button type="submit">
+      {% translate 'Apply adjustment' %}
+    </button>
+  </form>
+
+{% endblock %}
