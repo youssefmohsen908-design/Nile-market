@@ -1,2 +1,60 @@
-{% extends 'base.html' %}{% load i18n %}{% block title %}{% translate 'Wishlist' %} | Nile Market{% endblock %}
-{% block content %}<div class="wrap inner-page"><h1>{% translate 'Wishlist' %}</h1><div class="products home-grid">{% for product in page %}<div>{% include 'partials/card.html' %}<form method="post" action="{% url 'wishlist_change' product.slug %}">{% csrf_token %}<button name="remove" value="1" class="soft full">{% translate 'Remove from wishlist' %}</button></form></div>{% empty %}<div class="empty">{% translate 'No saved products yet.' %}</div>{% endfor %}</div>{% include 'partials/pagination.html' %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n %}
+
+{# ============================================================
+   عنوان الصفحة: قائمة المفضلة (Wishlist)
+   ============================================================ #}
+{% block title %}
+  {% translate 'Wishlist' %} | Nile Market
+{% endblock %}
+
+{# ============================================================
+   محتوى الصفحة
+   ============================================================ #}
+{% block content %}
+
+  <div class="wrap inner-page">
+
+    {# ------- عنوان الصفحة ------- #}
+    <h1>{% translate 'Wishlist' %}</h1>
+
+    {# ------- شبكة المنتجات المحفوظة ------- #}
+    <div class="products home-grid">
+
+      {% for product in page %}
+
+        <div>
+
+          {# ------- بطاقة المنتج ------- #}
+          {% include 'partials/card.html' %}
+
+          {# ------- نموذج إزالة المنتج من المفضلة ------- #}
+          <form method="post"
+                action="{% url 'wishlist_change' product.slug %}">
+            {% csrf_token %}
+            <button name="remove"
+                    value="1"
+                    class="soft full">
+              {% translate 'Remove from wishlist' %}
+            </button>
+          </form>
+
+        </div>
+
+      {% empty %}
+
+        {# ------- حالة عدم وجود منتجات محفوظة ------- #}
+        <div class="empty">
+          {% translate 'No saved products yet.' %}
+        </div>
+
+      {% endfor %}
+
+    </div>
+
+    {# ------- التنقل بين الصفحات ------- #}
+    {% include 'partials/pagination.html' %}
+
+  </div>
+
+{% endblock %}
