@@ -1,27 +1,292 @@
-{% extends 'base.html' %}{% load i18n nile l10n static %}
-{% block title %}{{ product.name }} | Nile Market{% endblock %}
-{% block og_title %}{{ product.name }} | Nile Market{% endblock %}
-{% block description %}{{ product.description|default:product.name|striptags|truncatechars:155 }}{% endblock %}
-{% block og_description %}{{ product.description|default:product.name|striptags|truncatechars:155 }}{% endblock %}
+{% extends 'base.html' %}
+{% load i18n nile l10n static %}
+
+{# ============================================================
+   1) العناوين والبيانات الوصفية (Meta / OG)
+   ============================================================ #}
+{% block title %}
+  {{ product.name }} | Nile Market
+{% endblock %}
+
+{% block og_title %}
+  {{ product.name }} | Nile Market
+{% endblock %}
+
+{% block description %}
+  {{ product.description|default:product.name|striptags|truncatechars:155 }}
+{% endblock %}
+
+{% block og_description %}
+  {{ product.description|default:product.name|striptags|truncatechars:155 }}
+{% endblock %}
+
 {% block og_type %}product{% endblock %}
-{% block meta %}{% photo product as art %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ art }}">{% endblock %}
-{% block content %}{% photo product as art %}{% sale_variant product as first_variant %}<div class="wrap inner-page">
-<nav class="crumb" aria-label="{% translate 'Breadcrumb' %}"><a href="{% url 'home' %}">{% translate 'Home' %}</a><span>›</span><a href="{% url 'department' product.category.department.slug %}">{{ product.category.department.name }}</a><span>›</span><strong>{{ product.name }}</strong></nav>
-<section class="detail-layout" {% if indexable and not product.reference %}itemscope itemtype="https://schema.org/Product"{% endif %}>
-<div class="gallery{% if product.currency == 'USD' %} video-phone-gallery{% endif %}"><a class="gallery-main" href="{{ art }}"><img data-gallery-main src="{{ art }}" alt="{{ product.name }}" width="530" height="445" itemprop="image"></a>
-{% if product.currency == 'USD' %}<div class="thumbs demo-phone-thumbs"><button class="soft" type="button" data-demo-color="silver" data-image="{% static 'market/img/demo/phone-silver.svg' %}" aria-pressed="true"><i class="silver"></i> {% translate 'Silver' %}</button><button class="soft" type="button" data-demo-color="midnight" data-image="{% static 'market/img/demo/phone-midnight.svg' %}" aria-pressed="false"><i class="midnight"></i> {% translate 'Midnight' %}</button><button class="soft" type="button" data-demo-color="burgundy" data-image="{% static 'market/img/demo/phone-burgundy.svg' %}" aria-pressed="false"><i class="burgundy"></i> {% translate 'Burgundy' %}</button></div>{% endif %}{% if product.images.all %}<div class="thumbs">{% for image in product.images.all %}<a href="{% url 'image' image.pk %}" data-gallery-thumb aria-label="{% translate 'View product image' %}"><img src="{% url 'image' image.pk %}" alt="{{ product.name }}" width="92" height="76" loading="lazy"></a>{% endfor %}</div>{% endif %}</div>
-<div class="detail-copy"><p class="eyebrow">{{ product.category.name }}</p><h1 itemprop="name">{{ product.name }}</h1>{% if product.description %}<p class="prose" itemprop="description">{{ product.description }}</p>{% endif %}
-{% if product.brand %}<p itemprop="brand">{{ product.brand.name }}</p>{% endif %}
-{% if product.reference %}<p class="reference-note">{% translate 'Reference catalog item. Availability and reviews are for demonstration only.' %}</p>{% endif %}
-<div class="detail-price" itemprop="offers" itemscope itemtype="https://schema.org/Offer"><meta itemprop="price" content="{{ product.price|unlocalize }}"><meta itemprop="priceCurrency" content="{{ product.currency }}">
-<link itemprop="availability" href="https://schema.org/{% if first_variant %}InStock{% else %}OutOfStock{% endif %}"><link itemprop="url" href="{{ canonical_url }}">
-<b>{% if product.currency == 'USD' %}{{ product.price|usd }}{% else %}{{ product.price|money }}{% endif %}</b>{% if product.previous_price %}<del>{{ product.previous_price|money }}</del>{% endif %}</div>
-{% if first_variant %}<form method="post" action="{% url 'cart_change' %}" class="order-form">{% csrf_token %}<input type="hidden" name="mode" value="add">
-<div class="form-columns"><label>{% if product.currency == 'USD' %}{% translate 'Color' %}{% else %}{% translate 'Variant' %}{% endif %}<select name="variant">{% for variant in product.variants.all %}{% if variant.enabled %}<option value="{{ variant.pk }}" {% if product.currency == 'USD' %}data-demo-color="{{ variant|demo_color }}"{% endif %} {% if not variant.stock %}disabled{% endif %}>{{ variant.label }} · {{ variant.stock }} {% translate 'available' %}</option>{% endif %}{% endfor %}</select></label><label>{% translate 'Quantity' %}<input min="1" max="99" type="number" name="quantity" value="1" required></label></div>
-<div class="button-row"><button class="primary">{% translate 'Add to cart' %}</button><button class="gold" name="next" value="{% if product.currency == 'USD' %}cart{% else %}checkout{% endif %}">{% translate 'Buy now' %}</button></div></form>{% else %}<p>{% translate 'Out of stock' %}</p>{% endif %}
-<form class="product-save" method="post" action="{% url 'wishlist_change' product.slug %}">{% csrf_token %}<button class="soft">{% icon 'heart' 18 %} {% translate 'Save to wishlist' %}</button></form>
-{% if product.specifications %}<details open><summary>{% translate 'Specifications' %}</summary><p class="prose">{{ product.specifications }}</p></details>{% endif %}</div></section>
-<section class="home-section"><h2>{% translate 'Customer reviews' %}</h2>{% for review in reviews %}<p class="panel review">{{ review.rating }} / 5 · {{ review.body }}</p>{% empty %}<p>{% translate 'No published reviews yet.' %}</p>{% endfor %}
-{% if can_review %}<form class="panel review-form" method="post" action="{% url 'review' product.slug %}">{% csrf_token %}{{ review_form.as_p }}<button class="primary">{% translate 'Submit review' %}</button></form>{% endif %}</section>
-{% if related %}<section class="home-section"><h2>{% translate 'Related products' %}</h2><div class="products home-grid">{% for product in related %}{% include 'partials/card.html' %}{% endfor %}</div></section>{% endif %}
-</div>{% endblock %}
+
+{% block meta %}
+  {% photo product as art %}
+  <meta property="og:image"
+        content="{{ request.scheme }}://{{ request.get_host }}{{ art }}">
+{% endblock %}
+
+{# ============================================================
+   2) محتوى الصفحة: تفاصيل المنتج
+   ============================================================ #}
+{% block content %}
+
+  {% photo product as art %}
+  {% sale_variant product as first_variant %}
+
+  <div class="wrap inner-page">
+
+    {# ------------------------------------------------------------
+       2-أ) مسار التنقل (Breadcrumb)
+       ------------------------------------------------------------ #}
+    <nav class="crumb" aria-label="{% translate 'Breadcrumb' %}">
+      <a href="{% url 'home' %}">{% translate 'Home' %}</a>
+      <span>›</span>
+      <a href="{% url 'department' product.category.department.slug %}">
+        {{ product.category.department.name }}
+      </a>
+      <span>›</span>
+      <strong>{{ product.name }}</strong>
+    </nav>
+
+    {# ==========================================================
+       2-ب) تخطيط تفاصيل المنتج (معرض + معلومات)
+       ========================================================== #}
+    <section class="detail-layout"
+             {% if indexable and not product.reference %}itemscope itemtype="https://schema.org/Product"{% endif %}>
+
+      {# ========================================================
+         2-ب-1) معرض الصور (Gallery)
+         ======================================================== #}
+      <div class="gallery{% if product.currency == 'USD' %} video-phone-gallery{% endif %}">
+
+        {# ------- الصورة الرئيسية ------- #}
+        <a class="gallery-main" href="{{ art }}">
+          <img data-gallery-main
+               src="{{ art }}"
+               alt="{{ product.name }}"
+               width="530"
+               height="445"
+               itemprop="image">
+        </a>
+
+        {# ------- ألوان الهاتف التوضيحية (فقط للمنتجات بالدولار) ------- #}
+        {% if product.currency == 'USD' %}
+          <div class="thumbs demo-phone-thumbs">
+
+            <button class="soft"
+                    type="button"
+                    data-demo-color="silver"
+                    data-image="{% static 'market/img/demo/phone-silver.svg' %}"
+                    aria-pressed="true">
+              <i class="silver"></i> {% translate 'Silver' %}
+            </button>
+
+            <button class="soft"
+                    type="button"
+                    data-demo-color="midnight"
+                    data-image="{% static 'market/img/demo/phone-midnight.svg' %}"
+                    aria-pressed="false">
+              <i class="midnight"></i> {% translate 'Midnight' %}
+            </button>
+
+            <button class="soft"
+                    type="button"
+                    data-demo-color="burgundy"
+                    data-image="{% static 'market/img/demo/phone-burgundy.svg' %}"
+                    aria-pressed="false">
+              <i class="burgundy"></i> {% translate 'Burgundy' %}
+            </button>
+
+          </div>
+        {% endif %}
+
+        {# ------- صور إضافية من قاعدة البيانات ------- #}
+        {% if product.images.all %}
+          <div class="thumbs">
+            {% for image in product.images.all %}
+              <a href="{% url 'image' image.pk %}"
+                 data-gallery-thumb
+                 aria-label="{% translate 'View product image' %}">
+                <img src="{% url 'image' image.pk %}"
+                     alt="{{ product.name }}"
+                     width="92"
+                     height="76"
+                     loading="lazy">
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+      </div>
+
+      {# ========================================================
+         2-ب-2) معلومات المنتج (Detail copy)
+         ======================================================== #}
+      <div class="detail-copy">
+
+        {# ------- التصنيف والاسم ------- #}
+        <p class="eyebrow">{{ product.category.name }}</p>
+        <h1 itemprop="name">{{ product.name }}</h1>
+
+        {# ------- الوصف ------- #}
+        {% if product.description %}
+          <p class="prose" itemprop="description">{{ product.description }}</p>
+        {% endif %}
+
+        {# ------- العلامة التجارية ------- #}
+        {% if product.brand %}
+          <p itemprop="brand">{{ product.brand.name }}</p>
+        {% endif %}
+
+        {# ------- تنويه المنتج المرجعي ------- #}
+        {% if product.reference %}
+          <p class="reference-note">
+            {% translate 'Reference catalog item. Availability and reviews are for demonstration only.' %}
+          </p>
+        {% endif %}
+
+        {# ------- السعر (مع بيانات Schema.org) ------- #}
+        <div class="detail-price"
+             itemprop="offers"
+             itemscope
+             itemtype="https://schema.org/Offer">
+          <meta itemprop="price" content="{{ product.price|unlocalize }}">
+          <meta itemprop="priceCurrency" content="{{ product.currency }}">
+          <link itemprop="availability"
+                href="https://schema.org/{% if first_variant %}InStock{% else %}OutOfStock{% endif %}">
+          <link itemprop="url" href="{{ canonical_url }}">
+          <b>
+            {% if product.currency == 'USD' %}
+              {{ product.price|usd }}
+            {% else %}
+              {{ product.price|money }}
+            {% endif %}
+          </b>
+          {% if product.previous_price %}
+            <del>{{ product.previous_price|money }}</del>
+          {% endif %}
+        </div>
+
+        {# ------- نموذج الإضافة إلى السلة ------- #}
+        {% if first_variant %}
+
+          <form method="post" action="{% url 'cart_change' %}" class="order-form">
+            {% csrf_token %}
+            <input type="hidden" name="mode" value="add">
+
+            <div class="form-columns">
+
+              {# ------- اختيار الخيار / اللون ------- #}
+              <label>
+                {% if product.currency == 'USD' %}
+                  {% translate 'Color' %}
+                {% else %}
+                  {% translate 'Variant' %}
+                {% endif %}
+                <select name="variant">
+                  {% for variant in product.variants.all %}
+                    {% if variant.enabled %}
+                      <option value="{{ variant.pk }}"
+                              {% if product.currency == 'USD' %}data-demo-color="{{ variant|demo_color }}"{% endif %}
+                              {% if not variant.stock %}disabled{% endif %}>
+                        {{ variant.label }} · {{ variant.stock }} {% translate 'available' %}
+                      </option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+              </label>
+
+              {# ------- الكمية ------- #}
+              <label>
+                {% translate 'Quantity' %}
+                <input min="1" max="99" type="number" name="quantity" value="1" required>
+              </label>
+
+            </div>
+
+            {# ------- أزرار الإضافة / الشراء ------- #}
+            <div class="button-row">
+              <button class="primary">{% translate 'Add to cart' %}</button>
+              <button class="gold"
+                      name="next"
+                      value="{% if product.currency == 'USD' %}cart{% else %}checkout{% endif %}">
+                {% translate 'Buy now' %}
+              </button>
+            </div>
+          </form>
+
+        {% else %}
+
+          {# ------- حالة نفاد المخزون ------- #}
+          <p>{% translate 'Out of stock' %}</p>
+
+        {% endif %}
+
+        {# ------- زر حفظ في المفضلة ------- #}
+        <form class="product-save"
+              method="post"
+              action="{% url 'wishlist_change' product.slug %}">
+          {% csrf_token %}
+          <button class="soft">
+            {% icon 'heart' 18 %} {% translate 'Save to wishlist' %}
+          </button>
+        </form>
+
+        {# ------- المواصفات (قابلة للطي) ------- #}
+        {% if product.specifications %}
+          <details open>
+            <summary>{% translate 'Specifications' %}</summary>
+            <p class="prose">{{ product.specifications }}</p>
+          </details>
+        {% endif %}
+
+      </div>
+
+    </section>
+
+    {# ==========================================================
+       2-ج) مراجعات العملاء
+       ========================================================== #}
+    <section class="home-section">
+      <h2>{% translate 'Customer reviews' %}</h2>
+
+      {% for review in reviews %}
+        <p class="panel review">
+          {{ review.rating }} / 5 · {{ review.body }}
+        </p>
+      {% empty %}
+        <p>{% translate 'No published reviews yet.' %}</p>
+      {% endfor %}
+
+      {# ------- نموذج إضافة مراجعة (إن سُمح للعميل) ------- #}
+      {% if can_review %}
+        <form class="panel review-form"
+              method="post"
+              action="{% url 'review' product.slug %}">
+          {% csrf_token %}
+          {{ review_form.as_p }}
+          <button class="primary">{% translate 'Submit review' %}</button>
+        </form>
+      {% endif %}
+    </section>
+
+    {# ==========================================================
+       2-د) المنتجات ذات الصلة
+       ========================================================== #}
+    {% if related %}
+      <section class="home-section">
+        <h2>{% translate 'Related products' %}</h2>
+        <div class="products home-grid">
+          {% for product in related %}
+            {% include 'partials/card.html' %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+  </div>
+
+{% endblock %}
