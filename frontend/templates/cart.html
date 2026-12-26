@@ -1,8 +1,166 @@
-{% extends 'base.html' %}{% load i18n nile %}{% block title %}{% translate 'Cart' %} | Nile Market{% endblock %}
-{% block content %}<div class="wrap inner-page"><nav class="crumb" aria-label="{% translate 'Breadcrumb' %}"><a href="{% url 'home' %}">{% translate 'Home' %}</a><span>›</span><strong>{% translate 'Cart' %}</strong></nav><h1>{% translate 'Shopping cart' %}</h1>
-{% if rows %}<div class="checkout-layout"><section class="panel lines-panel">{% for row in rows %}{% variant_photo row.variant as thumb %}
-<article class="cart-line"><a href="{% url 'product' row.variant.product.slug %}"><img src="{{ thumb }}" alt="" width="86" height="72"></a><div><h2><a href="{% url 'product' row.variant.product.slug %}">{{ row.variant.product.name }}</a></h2><p>{{ row.variant.label }} · {% if row.variant.product.currency == 'USD' %}{{ row.variant.product.price|usd }}{% else %}{{ row.variant.product.price|money }}{% endif %}</p></div>
-<form method="post" action="{% url 'cart_change' %}">{% csrf_token %}<input type="hidden" name="variant" value="{{ row.variant.pk }}"><label class="sr-only" for="qty{{ row.variant.pk }}">{% translate 'Quantity' %}</label><input id="qty{{ row.variant.pk }}" type="number" name="quantity" min="1" max="99" value="{{ row.quantity }}"><button class="soft">{% translate 'Update' %}</button></form>
-<strong>{% if row.variant.product.currency == 'USD' %}{{ row.total|usd }}{% else %}{{ row.total|money }}{% endif %}</strong><form class="remove-form" method="post" action="{% url 'cart_change' %}">{% csrf_token %}<input type="hidden" name="variant" value="{{ row.variant.pk }}"><input type="hidden" name="quantity" value="0"><button class="icon-button" aria-label="{% translate 'Remove item' %}">{% icon 'close' 19 %}</button></form></article>{% endfor %}</section>
-<aside class="summary panel"><h2>{% translate 'Order summary' %}</h2><p class="summary-row"><span>{% translate 'Subtotal' %}</span><strong>{% if rows.0.variant.product.currency == 'USD' %}{{ subtotal|usd }}{% else %}{{ subtotal|money }}{% endif %}</strong></p><p>{% translate 'Shipping and any additional tax are shown before you confirm.' %}</p><a href="{% url 'checkout' %}" class="primary button full">{% translate 'Go to checkout' %}</a></aside></div>
-{% else %}<div class="empty"><h2>{% translate 'Your cart is empty.' %}</h2><a href="{% url 'listing' %}" class="primary button">{% translate 'Continue shopping' %}</a></div>{% endif %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n nile %}
+
+{# ============================================================
+   1) عنوان الصفحة: سلة التسوق (Cart)
+   ============================================================ #}
+{% block title %}
+  {% translate 'Cart' %} | Nile Market
+{% endblock %}
+
+{# ============================================================
+   2) محتوى الصفحة: سلة التسوق
+   ============================================================ #}
+{% block content %}
+
+  <div class="wrap inner-page">
+
+    {# ------------------------------------------------------------
+       2-أ) مسار التنقل (Breadcrumb)
+       ------------------------------------------------------------ #}
+    <nav class="crumb" aria-label="{% translate 'Breadcrumb' %}">
+      <a href="{% url 'home' %}">{% translate 'Home' %}</a>
+      <span>›</span>
+      <strong>{% translate 'Cart' %}</strong>
+    </nav>
+
+    {# ------- عنوان الصفحة ------- #}
+    <h1>{% translate 'Shopping cart' %}</h1>
+
+    {# ==========================================================
+       الحالة الأولى: هناك عناصر في السلة
+       ========================================================== #}
+    {% if rows %}
+
+      <div class="checkout-layout">
+
+        {# ========================================================
+           2-ب-1) لوحة عناصر السلة (Lines)
+           ======================================================== #}
+        <section class="panel lines-panel">
+
+          {% for row in rows %}
+
+            {# ------- صورة المنتج المصغّرة ------- #}
+            {% variant_photo row.variant as thumb %}
+
+            <article class="cart-line">
+
+              {# ------- صورة المنتج (رابط إلى صفحة المنتج) ------- #}
+              <a href="{% url 'product' row.variant.product.slug %}">
+                <img src="{{ thumb }}" alt="" width="86" height="72">
+              </a>
+
+              {# ------- اسم المنتج + الخيار + السعر ------- #}
+              <div>
+                <h2>
+                  <a href="{% url 'product' row.variant.product.slug %}">
+                    {{ row.variant.product.name }}
+                  </a>
+                </h2>
+                <p>
+                  {{ row.variant.label }} ·
+                  {% if row.variant.product.currency == 'USD' %}
+                    {{ row.variant.product.price|usd }}
+                  {% else %}
+                    {{ row.variant.product.price|money }}
+                  {% endif %}
+                </p>
+              </div>
+
+              {# ------- نموذج تحديث الكمية ------- #}
+              <form method="post" action="{% url 'cart_change' %}">
+                {% csrf_token %}
+                <input type="hidden" name="variant" value="{{ row.variant.pk }}">
+
+                <label class="sr-only" for="qty{{ row.variant.pk }}">
+                  {% translate 'Quantity' %}
+                </label>
+                <input id="qty{{ row.variant.pk }}"
+                       type="number"
+                       name="quantity"
+                       min="1"
+                       max="99"
+                       value="{{ row.quantity }}">
+
+                <button class="soft">{% translate 'Update' %}</button>
+              </form>
+
+              {# ------- إجمالي السطر ------- #}
+              <strong>
+                {% if row.variant.product.currency == 'USD' %}
+                  {{ row.total|usd }}
+                {% else %}
+                  {{ row.total|money }}
+                {% endif %}
+              </strong>
+
+              {# ------- نموذج إزالة العنصر (quantity=0) ------- #}
+              <form class="remove-form"
+                    method="post"
+                    action="{% url 'cart_change' %}">
+                {% csrf_token %}
+                <input type="hidden" name="variant" value="{{ row.variant.pk }}">
+                <input type="hidden" name="quantity" value="0">
+                <button class="icon-button"
+                        aria-label="{% translate 'Remove item' %}">
+                  {% icon 'close' 19 %}
+                </button>
+              </form>
+
+            </article>
+
+          {% endfor %}
+
+        </section>
+
+        {# ========================================================
+           2-ب-2) ملخص الطلب (Order summary)
+           ======================================================== #}
+        <aside class="summary panel">
+
+          <h2>{% translate 'Order summary' %}</h2>
+
+          {# ------- المجموع الفرعي (عملة العنصر الأول) ------- #}
+          <p class="summary-row">
+            <span>{% translate 'Subtotal' %}</span>
+            <strong>
+              {% if rows.0.variant.product.currency == 'USD' %}
+                {{ subtotal|usd }}
+              {% else %}
+                {{ subtotal|money }}
+              {% endif %}
+            </strong>
+          </p>
+
+          {# ------- تنويه الشحن والضريبة ------- #}
+          <p>
+            {% translate 'Shipping and any additional tax are shown before you confirm.' %}
+          </p>
+
+          {# ------- زر الانتقال إلى الدفع ------- #}
+          <a href="{% url 'checkout' %}" class="primary button full">
+            {% translate 'Go to checkout' %}
+          </a>
+
+        </aside>
+
+      </div>
+
+    {# ==========================================================
+       الحالة الثانية: السلة فارغة
+       ========================================================== #}
+    {% else %}
+
+      <div class="empty">
+        <h2>{% translate 'Your cart is empty.' %}</h2>
+        <a href="{% url 'listing' %}" class="primary button">
+          {% translate 'Continue shopping' %}
+        </a>
+      </div>
+
+    {% endif %}
+
+  </div>
+
+{% endblock %}
