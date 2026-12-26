@@ -1,2 +1,20 @@
-{% extends 'admin/login.html' %}{% load i18n %}
-{% block content %}{{ block.super }}<p class="ops-recovery"><a href="{% url 'password_reset' %}">{% translate 'Reset password' %}</a></p>{% endblock %}
+{% extends 'admin/login.html' %}
+{% load i18n %}
+
+{# ============================================================
+   إضافة رابط "إعادة تعيين كلمة المرور" أسفل نموذج الدخول
+   - {{ block.super }} يُبقي محتوى صفحة الدخول الأصلية كما هو
+   ============================================================ #}
+{% block content %}
+
+  {# ------- محتوى صفحة الدخول الأصلية ------- #}
+  {{ block.super }}
+
+  {# ------- رابط استعادة كلمة المرور ------- #}
+  <p class="ops-recovery">
+    <a href="{% url 'password_reset' %}">
+      {% translate 'Reset password' %}
+    </a>
+  </p>
+
+{% endblock %}
