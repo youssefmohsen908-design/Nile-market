@@ -1,2 +1,52 @@
-{% extends 'base.html' %}{% load i18n nile %}{% block title %}{% translate 'Your orders' %} | Nile Market{% endblock %}
-{% block content %}<div class="wrap inner-page"><h1>{% translate 'Your orders' %}</h1><div class="panel content-panel">{% for order in page %}<div class="history-row"><a href="{% url 'order_detail' order.public_id %}">{{ order.public_id|truncatechars:14 }}</a><span>{{ order.created_at|date:'DATE_FORMAT' }}</span><span>{{ order.get_status_display }}</span><strong>{{ order.total|money }}</strong></div>{% empty %}<p>{% translate 'No orders yet.' %}</p>{% endfor %}</div>{% include 'partials/pagination.html' %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n nile %}
+
+{# ============================================================
+   1) عنوان الصفحة: طلبات المستخدم (Your orders)
+   ============================================================ #}
+{% block title %}
+  {% translate 'Your orders' %} | Nile Market
+{% endblock %}
+
+{# ============================================================
+   2) محتوى الصفحة: سجل الطلبات
+   ============================================================ #}
+{% block content %}
+
+  <div class="wrap inner-page">
+
+    {# ------- عنوان الصفحة ------- #}
+    <h1>{% translate 'Your orders' %}</h1>
+
+    {# ------------------------------------------------------------
+       لوحة سجل الطلبات
+       ------------------------------------------------------------ #}
+    <div class="panel content-panel">
+
+      {% for order in page %}
+
+        {# ------- صف الطلب: الرقم / التاريخ / الحالة / الإجمالي ------- #}
+        <div class="history-row">
+          <a href="{% url 'order_detail' order.public_id %}">
+            {{ order.public_id|truncatechars:14 }}
+          </a>
+          <span>{{ order.created_at|date:'DATE_FORMAT' }}</span>
+          <span>{{ order.get_status_display }}</span>
+          <strong>{{ order.total|money }}</strong>
+        </div>
+
+      {% empty %}
+
+        {# ------- حالة عدم وجود طلبات ------- #}
+        <p>{% translate 'No orders yet.' %}</p>
+
+      {% endfor %}
+
+    </div>
+
+    {# ------- التنقل بين الصفحات ------- #}
+    {% include 'partials/pagination.html' %}
+
+  </div>
+
+{% endblock %}
