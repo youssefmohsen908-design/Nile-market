@@ -1,2 +1,69 @@
-{% extends 'base.html' %}{% load i18n %}{% block title %}{% translate 'Sign in' %} | Nile Market{% endblock %}
-{% block content %}<div class="center-shell"><section class="panel form-card"><h1>{% translate 'Sign in' %}</h1><form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="primary full">{% translate 'Sign in' %}</button></form><div class="form-links"><a href="{% url 'register' %}">{% translate 'Create account' %}</a><a href="{% url 'password_reset' %}">{% translate 'Reset password' %}</a><a href="{% url 'resend_start' %}">{% translate 'Verify your email' %}</a></div></section></div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n %}
+
+{# ============================================================
+   1) عنوان الصفحة: تسجيل الدخول (Sign in)
+   ============================================================ #}
+{% block title %}
+  {% translate 'Sign in' %} | Nile Market
+{% endblock %}
+
+{# ============================================================
+   2) محتوى الصفحة: تسجيل الدخول
+   ============================================================ #}
+{% block content %}
+
+  <div class="center-shell">
+
+    <section class="panel form-card">
+
+      {# ------- عنوان الصفحة ------- #}
+      <h1>{% translate 'Sign in' %}</h1>
+
+      {# ==========================================================
+         نموذج تسجيل الدخول (POST)
+         ========================================================== #}
+      <form method="post">
+        {% csrf_token %}
+
+        {# ------- حقول النموذج كفقرات ------- #}
+        {{ form.as_p }}
+
+        {# ------- حقل مخفي للتحويل بعد الدخول (إن وُجد) ------- #}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        {# ------- زر الإرسال ------- #}
+        <button class="primary full">
+          {% translate 'Sign in' %}
+        </button>
+      </form>
+
+      {# ==========================================================
+         روابط مساعدة أسفل النموذج
+         ========================================================== #}
+      <div class="form-links">
+
+        {# ------- إنشاء حساب جديد ------- #}
+        <a href="{% url 'register' %}">
+          {% translate 'Create account' %}
+        </a>
+
+        {# ------- إعادة تعيين كلمة المرور ------- #}
+        <a href="{% url 'password_reset' %}">
+          {% translate 'Reset password' %}
+        </a>
+
+        {# ------- تأكيد البريد الإلكتروني ------- #}
+        <a href="{% url 'resend_start' %}">
+          {% translate 'Verify your email' %}
+        </a>
+
+      </div>
+
+    </section>
+
+  </div>
+
+{% endblock %}
