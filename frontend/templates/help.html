@@ -1,2 +1,49 @@
-{% extends 'base.html' %}{% load i18n %}{% block title %}{% translate 'Help center' %} | Nile Market{% endblock %}
-{% block content %}<div class="wrap inner-page"><h1>{% translate 'Help center' %}</h1><div class="panel content-panel"><p>{% translate 'Contact Nile Market with shopping, delivery, or order questions.' %}</p><a class="primary button" href="{% url 'tickets' %}">{% translate 'Open support form' %}</a>{% if store.contact_email %}<p><a href="mailto:{{ store.contact_email }}">{{ store.contact_email }}</a></p>{% endif %}</div></div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n %}
+
+{# ============================================================
+   1) عنوان الصفحة: مركز المساعدة (Help center)
+   ============================================================ #}
+{% block title %}
+  {% translate 'Help center' %} | Nile Market
+{% endblock %}
+
+{# ============================================================
+   2) محتوى الصفحة
+   ============================================================ #}
+{% block content %}
+
+  <div class="wrap inner-page">
+
+    {# ------- عنوان الصفحة ------- #}
+    <h1>{% translate 'Help center' %}</h1>
+
+    {# ------------------------------------------------------------
+       لوحة المحتوى: وصف + زر الدعم + بريد التواصل
+       ------------------------------------------------------------ #}
+    <div class="panel content-panel">
+
+      {# ------- وصف الخدمة ------- #}
+      <p>
+        {% translate 'Contact Nile Market with shopping, delivery, or order questions.' %}
+      </p>
+
+      {# ------- زر فتح نموذج الدعم ------- #}
+      <a class="primary button" href="{% url 'tickets' %}">
+        {% translate 'Open support form' %}
+      </a>
+
+      {# ------- بريد التواصل (إن وُجد) ------- #}
+      {% if store.contact_email %}
+        <p>
+          <a href="mailto:{{ store.contact_email }}">
+            {{ store.contact_email }}
+          </a>
+        </p>
+      {% endif %}
+
+    </div>
+
+  </div>
+
+{% endblock %}
