@@ -1,2 +1,52 @@
-{% extends 'base.html' %}{% load i18n %}{% block title %}{{ heading }} | Nile Market{% endblock %}
-{% block content %}<div class="center-shell"><section class="panel form-card"><h1>{{ heading }}</h1>{% if form or action_only %}<form method="post" {% if upload %}enctype="multipart/form-data"{% endif %}>{% csrf_token %}{{ form.as_p }}<button class="primary full">{{ submit }}</button></form>{% endif %}<p><a href="{% url 'home' %}">{% translate 'Back to the store' %}</a></p></section></div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n %}
+
+{# ============================================================
+   1) عنوان الصفحة (ديناميكي حسب heading)
+   ============================================================ #}
+{% block title %}
+  {{ heading }} | Nile Market
+{% endblock %}
+
+{# ============================================================
+   2) محتوى الصفحة: نموذج عام (Form page)
+   - heading:    عنوان الصفحة
+   - form:       نموذج Django (اختياري)
+   - action_only: يُظهر النموذج حتى بدون form (لأزرار POST فقط)
+   - upload:     تفعيل رفع الملفات (multipart)
+   - submit:     نص زر الإرسال
+   ============================================================ #}
+{% block content %}
+
+  <div class="center-shell">
+
+    <section class="panel form-card">
+
+      {# ------- عنوان الصفحة ------- #}
+      <h1>{{ heading }}</h1>
+
+      {# ------------------------------------------------------------
+         نموذج POST (يظهر فقط إذا كان هناك form أو action_only)
+         ------------------------------------------------------------ #}
+      {% if form or action_only %}
+        <form method="post" {% if upload %}enctype="multipart/form-data"{% endif %}>
+          {% csrf_token %}
+
+          {# ------- حقول النموذج كفقرات (إن وُجد form) ------- #}
+          {{ form.as_p }}
+
+          {# ------- زر الإرسال ------- #}
+          <button class="primary full">{{ submit }}</button>
+        </form>
+      {% endif %}
+
+      {# ------- رابط العودة إلى المتجر ------- #}
+      <p>
+        <a href="{% url 'home' %}">{% translate 'Back to the store' %}</a>
+      </p>
+
+    </section>
+
+  </div>
+
+{% endblock %}
