@@ -1,2 +1,66 @@
-{% extends 'base.html' %}{% load i18n %}{% block title %}{% translate 'Support tickets' %} | Nile Market{% endblock %}
-{% block content %}<div class="wrap inner-page"><h1>{% translate 'Support tickets' %}</h1><div class="checkout-layout"><section class="panel content-panel"><h2>{% translate 'Open a ticket' %}</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="primary">{% translate 'Submit request' %}</button></form></section><aside class="panel content-panel"><h2>{% translate 'Your conversations' %}</h2>{% for ticket in page %}<p class="summary-row"><a href="{% url 'ticket' ticket.public_id %}">{{ ticket.subject }}</a><span>{{ ticket.get_status_display }}</span></p>{% empty %}<p>{% translate 'No support tickets yet.' %}</p>{% endfor %}{% include 'partials/pagination.html' %}</aside></div></div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n %}
+
+{# ============================================================
+   عنوان الصفحة: تذاكر الدعم (Support tickets)
+   ============================================================ #}
+{% block title %}
+  {% translate 'Support tickets' %} | Nile Market
+{% endblock %}
+
+{# ============================================================
+   محتوى الصفحة
+   ============================================================ #}
+{% block content %}
+
+  <div class="wrap inner-page">
+
+    {# ------- عنوان الصفحة ------- #}
+    <h1>{% translate 'Support tickets' %}</h1>
+
+    {# ------------------------------------------------------------
+       تخطيط عمودين: نموذج (يسار) + المحادثات (يمين)
+       ------------------------------------------------------------ #}
+    <div class="checkout-layout">
+
+      {# ==========================================================
+         1) نموذج فتح تذكرة جديدة
+         ========================================================== #}
+      <section class="panel content-panel">
+        <h2>{% translate 'Open a ticket' %}</h2>
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button class="primary">
+            {% translate 'Submit request' %}
+          </button>
+        </form>
+      </section>
+
+      {# ==========================================================
+         2) قائمة المحادثات السابقة (مع ترقيم الصفحات)
+         ========================================================== #}
+      <aside class="panel content-panel">
+        <h2>{% translate 'Your conversations' %}</h2>
+
+        {% for ticket in page %}
+          <p class="summary-row">
+            <a href="{% url 'ticket' ticket.public_id %}">
+              {{ ticket.subject }}
+            </a>
+            <span>{{ ticket.get_status_display }}</span>
+          </p>
+        {% empty %}
+          <p>{% translate 'No support tickets yet.' %}</p>
+        {% endfor %}
+
+        {# ------- التنقل بين الصفحات ------- #}
+        {% include 'partials/pagination.html' %}
+      </aside>
+
+    </div>
+
+  </div>
+
+{% endblock %}
